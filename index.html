@@ -193,6 +193,9 @@
   }
   .mod-tag.presencial{background:rgba(4,149,162,.22);color:#5fd6e0;border:1px solid var(--teal);}
   .mod-tag.hibrido{background:rgba(81,57,142,.28);color:#c9b8ff;border:1px solid var(--purple);}
+
+  #next-tag{flex:0 0 auto;text-align:center;}
+  #next-tag .mod-tag{font-size:1.5vh;padding:0.4vh 1.4vh;border-radius:6px;}
   .ev-card.happening-now{
     outline:2px solid var(--teal);
     background:rgba(4,149,162,.22);
@@ -323,6 +326,7 @@
   <main>
     <div class="eyebrow">PRÓXIMO EVENTO</div>
     <div class="next-title" id="next-title">Carregando...</div>
+    <div id="next-tag"></div>
     <div class="next-meta" id="next-meta">&nbsp;</div>
     <div id="live-banner"><span class="dot"></span><span class="txt" id="live-banner-text"></span></div>
 
@@ -482,6 +486,9 @@ function tick(){
     if(next.speaker && next.speaker !== "A definir") meta += " — <span>" + next.speaker + "</span>";
     document.getElementById('next-meta').innerHTML = meta;
 
+    const nextTagLabel = next.tag === 'presencial' ? 'Presencial' : (next.tag === 'hibrido' ? 'Híbrido' : '');
+    document.getElementById('next-tag').innerHTML = nextTagLabel ? `<span class="mod-tag ${next.tag}">${nextTagLabel}</span>` : '';
+
     const diff = next.dt - now;
     const d = Math.floor(diff/86400000);
     const h = Math.floor((diff%86400000)/3600000);
@@ -507,6 +514,7 @@ function tick(){
     mEl.textContent = pad(m);
   } else {
     document.getElementById('next-title').textContent = "Tech Week concluída — até a próxima!";
+    document.getElementById('next-tag').innerHTML = "";
     document.getElementById('next-meta').textContent = "";
     ['cd-d','cd-h','cd-m','cd-s'].forEach(id=>document.getElementById(id).textContent="00");
   }
