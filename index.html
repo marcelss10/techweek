@@ -185,13 +185,13 @@
   .ev-card .ti{font-weight:700;color:var(--white);display:block;margin-top:1px;}
   .ev-card .sp{color:#9fb3b8;display:block;}
 
-  /* ---------- tags de modalidade (presencial / híbrido) ---------- */
+  /* ---------- tags de modalidade (Online / híbrido) ---------- */
   .mod-tag{
     display:inline-block;font-size:1vh;font-weight:800;letter-spacing:.06em;
     text-transform:uppercase;padding:0.15vh 0.6vh;border-radius:4px;
     margin-bottom:0.3vh;margin-right:0.3vh;
   }
-  .mod-tag.presencial{background:rgba(4,149,162,.22);color:#5fd6e0;border:1px solid var(--teal);}
+  .mod-tag.Online{background:rgba(4,149,162,.22);color:#5fd6e0;border:1px solid var(--teal);}
   .mod-tag.hibrido{background:rgba(81,57,142,.28);color:#c9b8ff;border:1px solid var(--purple);}
 
   #next-tag{flex:0 0 auto;text-align:center;}
@@ -372,7 +372,7 @@
     <label>Modalidade</label>
     <select id="evTag">
       <option value="">Nenhuma</option>
-      <option value="presencial">Presencial</option>
+      <option value="Online">Online</option>
       <option value="hibrido">Híbrido</option>
     </select>
     <label>Descrição / Observação</label>
@@ -507,7 +507,7 @@ function tick(){
     if(next.speaker && next.speaker !== "A definir") meta += " — <span>" + next.speaker + "</span>";
     document.getElementById('next-meta').innerHTML = meta;
 
-    const nextTagLabel = next.tag === 'presencial' ? 'Presencial' : (next.tag === 'hibrido' ? 'Híbrido' : '');
+    const nextTagLabel = next.tag === 'Online' ? 'Online' : (next.tag === 'hibrido' ? 'Híbrido' : '');
     document.getElementById('next-tag').innerHTML = nextTagLabel ? `<span class="mod-tag ${next.tag}">${nextTagLabel}</span>` : '';
 
     const diff = next.dt - now;
@@ -626,7 +626,7 @@ function renderSchedule(){
         const card = document.createElement('div');
         card.className = 'ev-card ' + e.status;
         card.dataset.id = e.id;
-        const tagLabel = e.tag === 'presencial' ? 'Presencial' : (e.tag === 'hibrido' ? 'Híbrido' : '');
+        const tagLabel = e.tag === 'Online' ? 'Online' : (e.tag === 'hibrido' ? 'Híbrido' : '');
         card.innerHTML = (tagLabel ? `<span class="mod-tag ${e.tag}">${tagLabel}</span>` : '') +
           `<span class="t">${e.time}</span><span class="ti">${e.title}</span>` +
           (e.speaker && e.speaker !== 'A definir' ? `<span class="sp">${e.speaker}</span>` : '');
