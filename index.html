@@ -427,22 +427,43 @@ const DEFAULT_EVENTS = [
 
 let events = [];
 
-/* ================= STORAGE ================= */
-async function loadEvents(){
+/* ================= STORAGE (Supabase) ================= */
+const SUPABASE_URL = "https://vtlivqrymtgqqnnlwwzg.supabase.co/rest/v1";
+const SUPABASE_KEY = "sb_publishable_UDSssYmEfJvCFoU_UBNouA_aYAMrVo_";
+const SB_HEADERS = {
+  "apikey": SUPABASE_KEY,
+  "Authorization": "Bearer " + SUPABASE_KEY,
+  "Content-Type": "application/json"
+};
+
+async function loadEvents(isInitial){
   try{
-    const res = await window.storage.get(STORAGE_KEY, true);
-    if(res && res.value){
-      events = JSON.parse(res.value);
-      return;
+    const res = await fetch(
+      `${SUPABASE_URL}/techweek_data?key=eq.${STORAGE_KEY}&select=value`,
+      { headers: SB_HEADERS }
+    );
+    if(res.ok){
+      const rows = await res.json();
+      if(rows && rows.length && rows[0].value){
+        events = rows[0].value;
+        return;
+      }
     }
-  }catch(e){ /* not found */ }
-  events = DEFAULT_EVENTS.map((e,i)=>({...e, id: "seed-"+i}));
-  await saveEvents();
+  }catch(e){ console.error("erro ao carregar eventos", e); return; }
+  if(isInitial){
+    events = DEFAULT_EVENTS.map((e,i)=>({...e, id: "seed-"+i}));
+    await saveEvents();
+  }
 }
+
 async function saveEvents(){
   try{
-    await window.storage.set(STORAGE_KEY, JSON.stringify(events), true);
-  }catch(e){ console.error("storage error", e); }
+    await fetch(`${SUPABASE_URL}/techweek_data`, {
+      method: "POST",
+      headers: { ...SB_HEADERS, "Prefer": "resolution=merge-duplicates" },
+      body: JSON.stringify({ key: STORAGE_KEY, value: events, updated_at: new Date().toISOString() })
+    });
+  }catch(e){ console.error("erro ao salvar eventos", e); }
 }
 
 /* ================= CLOCK / COUNTDOWN ================= */
@@ -743,10 +764,16 @@ function renderEvList(){
 
 /* ================= INIT ================= */
 (async function init(){
-  await loadEvents();
+  await loadEvents(true);
   renderSchedule();
   tick();
   setInterval(tick, 1000);
+  // busca atualizações no Supabase a cada 20s, para refletir edições feitas em outras telas
+  setInterval(async ()=>{
+    const before = JSON.stringify(events);
+    await loadEvents();
+    if(JSON.stringify(events) !== before) renderSchedule();
+  }, 20000);
 })();
 </script>
 </body>
